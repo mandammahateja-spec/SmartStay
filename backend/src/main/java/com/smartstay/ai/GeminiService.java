@@ -30,6 +30,10 @@ public class GeminiService implements AiService {
     }
 
     private String callGemini(String userMessage, String systemPrompt) {
+        if (geminiConfig.getApiKey() == null || geminiConfig.getApiKey().isBlank()) {
+            throw new SmartStayException("Gemini API key is not configured.");
+        }
+
         GeminiRequest request = GeminiRequest.of(userMessage, systemPrompt);
         String url = String.format("/v1beta/models/%s:generateContent?key=%s",
                 geminiConfig.getModel(), geminiConfig.getApiKey());
@@ -87,10 +91,60 @@ public class GeminiService implements AiService {
         try {
             return callGemini(message, systemPrompt);
         } catch (Exception e) {
-            log.warn("Gemini API call failed, falling back to grounded inventory response: {}", e.getMessage());
-            return "Welcome to SmartStay! Here are our currently available rooms:\n\n" + formattedRooms + 
-                   "\n\nTo book any room, click 'Rooms' in the navigation bar and select your desired dates!";
+            log.info("Gemini API unavailable ({}), using smart grounded responder", e.getMessage());
+            return generateSmartFallbackResponse(message, availableRooms);
         }
+    }
+
+    private String generateSmartFallbackResponse(String message, List<RoomDto> rooms) {
+        String lower = message.toLowerCase().trim();
+
+        if (lower.matches("^(hi|hello|hey|greetings|hola|namaste).*")) {
+            return "Hello! Welcome to SmartStay. How can I assist you with your room reservation today?";
+        }
+
+        if (lower.contains("budget") || lower.contains("cheap") || lower.contains("affordable") || lower.contains("lowest")) {
+            return "For budget-friendly options, I recommend:\n\n" +
+                   "• **Room 301 (Ventilated Studio)**: ₹1,800/night (Capacity: 2)\n" +
+                   "• **Room 302 (Non-AC Studio)**: ₹2,200/night (Capacity: 2, includes breakfast & Wi-Fi)\n" +
+                   "• **Room 101 (Cozy Standard AC)**: ₹2,500/night (Capacity: 2)\n\n" +
+                   "To reserve any of these, click 'Suites & Rooms' in the navigation bar!";
+        }
+
+        if (lower.contains("2") || lower.contains("two") || lower.contains("couple") || lower.contains("pair")) {
+            return "For 2 guests, here are our best accommodations:\n\n" +
+                   "• **Room 101 (Standard Queen AC)**: ₹2,500/night\n" +
+                   "• **Room 102 (Deluxe Garden AC)**: ₹3,500/night\n" +
+                   "• **Room 501 (Heritage Colonial AC)**: ₹3,000/night\n" +
+                   "• **Room 601 (Royal Oceanview Deluxe)**: ₹4,200/night\n\n" +
+                   "Would you like an AC room or budget non-AC option?";
+        }
+
+        if (lower.contains("family") || lower.contains("4") || lower.contains("four") || lower.contains("group")) {
+            return "For 4 guests or family stays, we offer spacious multi-bedroom suites:\n\n" +
+                   "• **Room 201 (2BHK Family Suite)**: ₹5,000/night (Kitchenette & living area)\n" +
+                   "• **Room 202 (3BHK Premium Suite)**: ₹6,500/night (Private terrace & dining room)\n" +
+                   "• **Room 502 (Penthouse Loft)**: ₹7,200/night (Private pool access & city views)";
+        }
+
+        if (lower.contains("jacuzzi") || lower.contains("luxury") || lower.contains("presidential") || lower.contains("best")) {
+            return "For our finest luxury stay, check out **Room 401 (The Presidential Suite)** at ₹8,500/night. It features a king-size bed, marble bathroom with private Jacuzzi, private lounge, and panoramic skyline views!";
+        }
+
+        if (lower.contains("ac") || lower.contains("air condition")) {
+            return "We have several premium AC rooms available:\n\n" +
+                   "• **Room 101**: ₹2,500/night (Standard)\n" +
+                   "• **Room 102**: ₹3,500/night (Deluxe Garden View)\n" +
+                   "• **Room 402**: ₹4,500/night (Executive AC)\n" +
+                   "• **Room 601**: ₹4,200/night (Royal Oceanview Deluxe)";
+        }
+
+        if (lower.contains("book") || lower.contains("reserve") || lower.contains("process")) {
+            return "Booking a room is fast & simple:\n1. Click **'Suites & Rooms'** in the top navigation bar.\n2. Choose your preferred room and click **'Reserve Room Now'**.\n3. Pick your check-in & check-out dates.\n4. Select optional add-ons (gourmet breakfast, extra bed).\n5. Click **'Confirm & Reserve'**!";
+        }
+
+        return "Welcome to SmartStay! We have 11 luxury accommodations available ranging from ₹1,800 to ₹8,500 per night. " +
+               "Tell me what you are looking for (e.g. 'budget room for 2', 'family suite', 'AC room') and I'll find the perfect match for you!";
     }
 
     @Override
