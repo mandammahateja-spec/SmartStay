@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MYSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  flyway:
+    enabled: false
+
+jwt:
+  secret: dGVzdC1zZWNyZXQta2V5LXRoYXQtaXMtbG9uZy1lbm91Z2gtZm9yLWhzMjU2LWFsZ29yaXRobQ==
+  access-token-expiration-ms: 900000
+  refresh-token-expiration-ms: 604800000
+
+gemini:
+  api:
+    key: test-key
+    base-url: https://generativelanguage.googleapis.com
+    model: gemini-2.0-flash
+
+storage:
+  type: local
+  local:
+    upload-dir: test-uploads
