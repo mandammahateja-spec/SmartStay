@@ -45,15 +45,15 @@ SmartStay runs in **zero-dependency development mode** using an embedded H2 file
 
 - **Java 21** (JDK)
 - **Node.js 20+** and npm
-- **Maven** (or `./mvnw`)
+- **Maven**
 
 ---
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/smartstay.git
-cd smartstay
+git clone https://github.com/mandammahateja-spec/SmartStay.git
+cd SmartStay
 ```
 
 ---
@@ -74,7 +74,7 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 **Bash (Linux / macOS)**:
 ```bash
 cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 #### 🔹 Option B: Run With Your Own Gemini API Key
@@ -91,7 +91,7 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```bash
 cd backend
 export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 > The API starts at **`http://localhost:8080`**. Flyway automatically creates the database schema and seeds 11 rooms with HD photography on first launch.
@@ -176,4 +176,3 @@ For production deployment with MySQL 8.0:
 ## 📄 License
 
 This project is licensed under the MIT License.
-#
