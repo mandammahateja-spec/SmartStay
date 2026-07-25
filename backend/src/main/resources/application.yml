@@ -8,6 +8,16 @@ spring:
   application:
     name: smartstay-api
 
+  # Database Configuration
+  datasource:
+    url: jdbc:h2:mem:smartstaydb;MODE=MySQL;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      pool-name: SmartStayDevPool
+      maximum-pool-size: 10
+
   # JPA / Hibernate
   jpa:
     open-in-view: false
