@@ -11,7 +11,7 @@ export const aiApi = {
       const lower = message.toLowerCase().trim();
       let reply = "Welcome to SmartStay! We offer 11 luxury accommodations ranging from ₹1,800 to ₹8,500 per night. Tell me what you are looking for (e.g. 'budget room for 4', 'AC room for 2') and I'll recommend the best match!";
 
-      if (lower.contains?.('4') || lower.includes('four') || lower.includes('family')) {
+      if (lower.includes('4') || lower.includes('four') || lower.includes('family')) {
         if (lower.includes('budget') || lower.includes('cheap') || lower.includes('affordable')) {
           reply = "For **4 guests looking for a budget-friendly stay**, here are our best options:\n\n" +
                   "• **Room 201 (2BHK Family Suite)**: ₹5,000/night (Capacity: 4, includes kitchenette & living room)\n" +

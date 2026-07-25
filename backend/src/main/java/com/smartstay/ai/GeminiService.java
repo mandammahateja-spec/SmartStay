@@ -64,10 +64,10 @@ public class GeminiService implements AiService {
     @Override
     public String chatWithUser(String message, List<RoomDto> availableRooms, String userContext) {
         String formattedRooms = availableRooms.stream()
-                .map(r -> String.format("- Room %s (%s): ₹%.2f/night, Capacity: %d — %s",
+                .map(r -> String.format("- Room %s (%s): ₹%,d/night, Capacity: %d — %s",
                         r.roomNumber(),
-                        r.roomTypes().stream().map(Enum::name).collect(Collectors.joining(", ")),
-                        r.cost(),
+                        formatTypes(r),
+                        r.cost().intValue(),
                         r.capacity(),
                         r.description() != null ? r.description() : "Luxury suite"))
                 .collect(Collectors.joining("\n"));
@@ -100,11 +100,16 @@ public class GeminiService implements AiService {
         String lower = message.toLowerCase().trim();
 
         if (lower.matches("^(hi|hello|hey|greetings|hola|namaste).*")) {
-            return "Hello! Welcome to SmartStay. How can I assist you with your room reservation today?";
+            return "Hello! Welcome to SmartStay Concierge.\n\nHow can I assist you with your luxury stay today?";
         }
 
         if (lower.contains("book") || lower.contains("reserve") || lower.contains("process")) {
-            return "Booking a room is fast & simple:\n1. Click **'Suites & Rooms'** in the top navigation bar.\n2. Choose your preferred room and click **'Reserve Room Now'**.\n3. Pick your check-in & check-out dates.\n4. Select optional add-ons (gourmet breakfast, extra bed).\n5. Click **'Confirm & Reserve'**!";
+            return "Booking a room is fast & simple:\n\n" +
+                   "1. Click 'Suites & Rooms' in the top navigation bar.\n" +
+                   "2. Choose your preferred room and click 'Reserve Room Now'.\n" +
+                   "3. Select your check-in & check-out dates.\n" +
+                   "4. Choose optional add-ons (gourmet breakfast, extra bed).\n" +
+                   "5. Click 'Confirm & Reserve'!";
         }
 
         // Determine requested capacity
@@ -135,10 +140,12 @@ public class GeminiService implements AiService {
 
         if (!matchedRooms.isEmpty()) {
             StringBuilder sb = new StringBuilder();
+            String guestLabel = targetCap == 1 ? "1 guest" : (targetCap > 1 ? targetCap + " guests" : "your stay");
+
             if (targetCap > 0 && wantsBudget) {
-                sb.append(String.format("For **%d guests** looking for a **budget-friendly stay**, here are our best options:\n\n", targetCap));
+                sb.append(String.format("For **%s** looking for a **budget-friendly stay**, here are our top options:\n\n", guestLabel));
             } else if (targetCap > 0) {
-                sb.append(String.format("For **%d guests**, here are our recommended accommodations:\n\n", targetCap));
+                sb.append(String.format("For **%s**, here are our recommended accommodations:\n\n", guestLabel));
             } else if (wantsBudget) {
                 sb.append("Here are our most **budget-friendly rooms**:\n\n");
             } else if (wantsLuxury) {
@@ -148,17 +155,33 @@ public class GeminiService implements AiService {
             }
 
             for (RoomDto r : matchedRooms.stream().limit(4).collect(Collectors.toList())) {
-                String types = r.roomTypes().stream().map(Enum::name).collect(Collectors.joining(", "));
-                sb.append(String.format("• **Room %s (%s)**: ₹%.2f/night (Capacity: %d) — %s\n",
-                        r.roomNumber(), types, r.cost(), r.capacity(),
-                        r.description() != null ? r.description() : "Comfortable accommodation"));
+                String formattedTypes = formatTypes(r);
+                sb.append(String.format("• **Room %s (%s)**\n  Price: ₹%,d/night | Capacity: %d guests\n  %s\n\n",
+                        r.roomNumber(),
+                        formattedTypes,
+                        r.cost().intValue(),
+                        r.capacity(),
+                        r.description() != null ? r.description() : "Comfortable luxury accommodation"));
             }
-            sb.append("\nTo reserve any of these, click **'Suites & Rooms'** in the navigation bar!");
-            return sb.toString();
+            sb.append("To reserve any of these, click 'Suites & Rooms' in the navigation bar!");
+            return sb.toString().trim();
         }
 
-        return "Welcome to SmartStay! We have 11 luxury accommodations available ranging from ₹1,800 to ₹8,500 per night. " +
-               "Tell me what you are looking for (e.g. 'budget room for 4 members', 'family suite', 'AC room for 2') and I'll find the perfect match for you!";
+        return "Welcome to SmartStay! We have 11 luxury accommodations available ranging from ₹1,800 to ₹8,500 per night.\n\n" +
+               "Tell me what you are looking for (e.g. 'budget room for 1 guest', 'family suite for 4', 'AC room') and I'll find the perfect match!";
+    }
+
+    private String formatTypes(RoomDto r) {
+        return r.roomTypes().stream()
+                .map(t -> switch (t.name()) {
+                    case "WITH_VENTILATION" -> "Ventilated";
+                    case "WITHOUT_VENTILATION" -> "Standard";
+                    case "NON_AC" -> "Non-AC";
+                    case "TWO_BHK" -> "2BHK";
+                    case "THREE_BHK" -> "3BHK";
+                    default -> t.name();
+                })
+                .collect(Collectors.joining(", "));
     }
 
     @Override
@@ -186,10 +209,10 @@ public class GeminiService implements AiService {
                 blending the room details with real guest sentiment. Be specific — mention actual features and quote
                 genuine guest reactions. Keep it warm and inviting without being pushy.""";
 
-        String roomInfo = String.format("Room %s | Types: %s | ₹%.2f/night | Capacity: %d\nDescription: %s",
+        String roomInfo = String.format("Room %s | Types: %s | ₹%,d/night | Capacity: %d\nDescription: %s",
                 room.roomNumber(),
-                room.roomTypes().stream().map(Enum::name).collect(Collectors.joining(", ")),
-                room.cost(),
+                formatTypes(room),
+                room.cost().intValue(),
                 room.capacity(),
                 room.description() != null ? room.description() : "N/A");
 
@@ -197,8 +220,8 @@ public class GeminiService implements AiService {
         try {
             return callGemini(userMessage, systemPrompt);
         } catch (Exception e) {
-            return String.format("Welcome to Room %s! Featuring %s accommodations for up to %d guests at ₹%.2f per night. Designed for luxury and relaxation.",
-                    room.roomNumber(), room.roomTypes().stream().map(Enum::name).collect(Collectors.joining(", ")), room.capacity(), room.cost());
+            return String.format("Welcome to Room %s! Featuring %s accommodations for up to %d guests at ₹%,d per night. Designed for luxury and relaxation.",
+                    room.roomNumber(), formatTypes(room), room.capacity(), room.cost().intValue());
         }
     }
 
