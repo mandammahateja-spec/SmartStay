@@ -34,7 +34,7 @@ export default function ChatWidget() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="absolute bottom-16 right-0 w-84 sm:w-[26rem] h-[32rem] glass border border-brand-500/40 rounded-3xl shadow-glow flex flex-col overflow-hidden backdrop-blur-2xl bg-dark-950/95"
+            className="absolute bottom-16 right-0 w-[calc(100vw-2rem)] sm:w-[26rem] h-[32rem] glass border border-brand-500/40 rounded-3xl shadow-glow flex flex-col overflow-hidden backdrop-blur-2xl bg-dark-950/95"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-brand-500/20 via-brand-400/10 to-teal-500/20 p-4 border-b border-white/10 flex justify-between items-center">
